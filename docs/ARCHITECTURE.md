@@ -64,7 +64,7 @@ REST API gateway with session management:
 
 - **Async HTTP** via `aiohttp` with connection pooling
 - **Session lifecycle**: proactive recreation every 30 min (before Abode's ~1.5h timeout)
-- **Retry logic**: 3 attempts, exponential backoff, rate-limit (429) detection
+- **Retry logic**: one attempt plus up to the Retry Count option's retries, exponential backoff, rate-limit (429) detection
 - **Auth**: token management, MFA support, cookie sync to SocketIO
 
 ### EventController (`abode/event_controller.py`)
@@ -560,8 +560,10 @@ Two deliberate boundaries:
 
 ### Dual Operation Modes
 
-- **Polling** — `async_update()` on HA's interval (fallback and CMS-settings refresh)
-- **Event-driven** — real-time via SocketIO for everything else; minimal polling
+An entry polls when its polling flag is set or its Enable Events option is off; otherwise it is event-driven.
+
+- **Polling** — `async_update()` on the entry's Polling Interval option, for devices and CMS settings
+- **Event-driven** — real-time via SocketIO; only CMS settings poll, on HA's default interval, with the option as their cache TTL
 
 ## Unique Features
 
